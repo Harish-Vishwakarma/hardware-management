@@ -1,0 +1,82 @@
+version: '3.8'
+
+# Podman Production overrides
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: hardware_mgmt
+      POSTGRES_USER: ${DB_USER:-admin}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secure_password_here}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data:Z
+      - ./backup:/backup:Z
+    restart: always
+    # Podman resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    # Additional Podman security
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+
+  hardware-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.podman
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-admin}:${DB_PASSWORD:-secure_password_here}@postgres:5432/hardware_mgmt
+      FLASK_ENV: production
+      FLASK_DEBUG: 0
+    volumes:
+      - ./uploads:/app/uploads:Z
+      - ./logs:/app/logs:Z
+    restart: always
+    # Podman resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+    # Additional security for Podman
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=100m
+
+  nginx:
+    volumes:
+      - ./nginx.prod.conf:/etc/nginx/nginx.conf:Z
+      - ./ssl:/etc/ssl/certs:Z
+      - ./logs/nginx:/var/log/nginx:Z
+    restart: always
+    # Podman resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
+    # Security hardening for Podman
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+      - CHOWN
+      - DAC_OVERRIDE
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx:noexec,nosuid,size=50m
+      - /var/run:noexec,nosuid,size=10m

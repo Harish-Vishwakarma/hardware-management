@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Hardware Management </title>
+    <!-- Cache busting meta tags -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #fafafa;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --text-muted: #666666;
+            --text-info: #0066cc;
+            --border: #e5e5e5;
+            --accent: #0066ff;
+            --success: #00d563;
+            --warning: #ff8800;
+            --danger: #ff3333;
+            --radius: 8px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Stats */
+        /* Stats Dashboard */
+        .stats-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 24px;
+            margin: 24px 0;
+        }
+
+        .stats-section {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+        }
+
+        .stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .stat.clickable {
+            cursor: pointer;
+        }
+
+        .stat.clickable:hover,
+        .stat.clickable.active {
+            background: var(--bg);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            margin: 4px 0;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .stats-item:hover,
+        .stats-item.active {
+            background: var(--card);
+            border-color: var(--accent);
+        }
+
+        .stats-item-name {
+            font-size: 13px;
+            color: var(--text);
+            font-weight: 500;
+            flex: 1;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .stats-item-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            background: var(--border);
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-left: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-dashboard {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            max-width: 500px;
+            align-items: center;
+        }
+
+        .results-counter {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            font-size: 13px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            border-radius: var(--radius);
+            background: var(--card);
+            border: 1px solid var(--border);
+        }
+
+        .results-counter #resultCount {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .active-filters {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            margin: 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .active-filters-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .active-filters-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tag {
+            background: var(--accent);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .filter-tag .remove-filter {
+            cursor: pointer;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+
+        .filter-tag .remove-filter:hover {
+            opacity: 1;
+        }
+
+        /* Pagination styles */
+        .pagination-container {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .pagination-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .pagination-info select {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 0.25rem;
+            background-color: white;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .page-numbers {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .page-number {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #666;
+            text-decoration: none;
+            border-radius: 0.25rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .page-number:hover {
+            background-color: #f5f5f5;
+        }
+
+        .page-number.active {
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .pagination-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .pagination-controls {
+                justify-content: center;
+            }
+            
+            .pagination-info {
+                justify-content: center;
+            }
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Form controls */
+        .input {
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #0052cc;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #00b84f;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #e67700;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: var(--bg);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .table tbody tr:hover {
+            background: var(--bg);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status badges */
+        .status {
+            padding: 4px 8px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .status-available {
+            background: rgba(0, 213, 99, 0.1);
+            color: var(--success);
+        }
+
+        .status-in-use {
+            background: rgba(255, 136, 0, 0.1);
+            color: var(--warning);
+        }
+
+        .status-not-usable {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        /* Not usable pill for hardware names */
+        .not-usable-pill {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 8px;
+            margin-left: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Resource tags */
+        .resource-tag {
+            display: inline-block;
+            padding: 2px 6px;
+            background: rgba(0, 102, 255, 0.1);
+            color: var(--accent);
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-right: 4px;
+            margin-bottom: 2px;
+        }
+
+        /* Action buttons */
+        .action-btn {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            margin-right: 4px;
+        }
+
+        .action-btn:hover {
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .action-btn-danger:hover {
+            background: rgba(255, 51, 51, 0.1);
+            color: var(--danger);
+        }
+
+        /* Checkbox */
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-top: 2px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            background: var(--card);
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+        }
+
+        .radio-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .radio-label input[type="radio"] {
+            margin-right: 8px;
+            accent-color: var(--accent);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .resource-field {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .resource-field input {
+            flex: 1;
+        }
+
+        .remove-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .remove-btn i {
+            pointer-events: none;
+        }
+
+        .remove-btn:hover {
+            background: rgba(255, 51, 51, 0.1);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+            
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .toolbar-left,
+            .toolbar-right {
+                width: 100%;
+                justify-content: stretch;
+            }
+            
+            .toolbar-left {
+                flex-wrap: wrap;
+                max-width: none;
+            }
+            
+            .results-counter {
+                order: -1;
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 8px;
+            }
+            
+            .toolbar-right {
+                flex-direction: column;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Clean Everything Option Styling */
+        #cleanEverything {
+            accent-color: #dc3545;
+        }
+        
+        #cleanEverything:checked + span {
+            background-color: rgba(220, 53, 69, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #dc3545;
+        }
+        
+        .clean-warning {
+            background-color: rgba(220, 53, 69, 0.05);
+            border: 1px solid rgba(220, 53, 69, 0.2);
+            border-radius: 4px;
+            padding: 8px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="bi bi-server"></i>
+                    Hardware Management
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Interactive Stats Dashboard -->
+        <div class="stats-dashboard">
+            <!-- Hardware Status Stats -->
+            <div class="stats-section">
+                <h4 style="margin-bottom: 12px; color: var(--text); font-size: 14px;">Hardware Status</h4>
+                <div class="stats">
+                    <div class="stat clickable" onclick="filterByStatus('all')">
+                        <div class="stat-number" id="totalHardware">0</div>
+                        <div class="stat-label">Total</div>
+                    </div>
+                    <div class="stat clickable" onclick="filterByStatus('Available')">
+                        <div class="stat-number" id="availableHardware">0</div>
+                        <div class="stat-label" style="color: var(--success);">Available</div>
+                    </div>
+                    <div class="stat clickable" onclick="filterByStatus('In Use')">
+                        <div class="stat-number" id="inUseHardware">0</div>
+                        <div class="stat-label" style="color: var(--warning);">In Use</div>
+                    </div>
+                    <div class="stat clickable" onclick="filterByStatus('Not Usable')">
+                        <div class="stat-number" id="notUsableHardware">0</div>
+                        <div class="stat-label" style="color: var(--danger);">Not Usable</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Owner Stats -->
+            <div class="stats-section">
+                <h4 style="margin-bottom: 12px; color: var(--text); font-size: 14px;">By Owner</h4>
+                <div class="stats-list" id="ownerStats">
+                    <!-- Owner stats will be populated here -->
+                </div>
+            </div>
+
+            <!-- User Stats -->
+            <div class="stats-section">
+                <h4 style="margin-bottom: 12px; color: var(--text); font-size: 14px;">By User</h4>
+                <div class="stats-list" id="userStats">
+                    <!-- User stats will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Filters Display -->
+        <div class="active-filters" id="activeFilters" style="display: none;">
+            <div class="active-filters-label">Active Filters:</div>
+            <div class="active-filters-list" id="activeFiltersList"></div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="toolbar-left">
+                <input type="text" class="input" id="searchInput" placeholder="Search..." style="flex: 1;">
+                <select class="input" id="statusFilter">
+                    <option value="">All</option>
+                    <option value="available">Available</option>
+                    <option value="in-use">In Use</option>
+                    <option value="not-usable">Not Usable</option>
+                </select>
+                <button class="btn btn-ghost" onclick="clearAllFilters()" title="Clear all filters">
+                    <i class="bi bi-x-circle"></i> Clear
+                </button>
+                <div class="results-counter" id="resultsCounter">
+                    <span id="resultCount">0</span> items found
+                </div>
+            </div>
+            <div class="toolbar-right">
+                <button class="btn btn-success" onclick="showAddModal()">
+                    <i class="bi bi-plus"></i> Add
+                </button>
+                <button class="btn btn-ghost" onclick="showImportModal()">
+                    <i class="bi bi-upload"></i> Import
+                </button>
+                <button class="btn btn-ghost" onclick="exportExcel()">
+                    <i class="bi bi-download"></i> Export
+                </button>
+                <button class="btn btn-warning" id="bulkAcquireBtn" onclick="showBulkAcquireModal()" disabled>
+                    <i class="bi bi-calendar-check"></i> Acquire
+                </button>
+                <button class="btn btn-success" id="bulkReleaseBtn" onclick="showBulkReleaseModal()" disabled>
+                    <i class="bi bi-calendar-x"></i> Release
+                </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">
+                            <input type="checkbox" class="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                        </th>
+                        <th>Hardware</th>
+                        <th>Status</th>
+                        <th>Used By</th>
+                        <th>Owner</th>
+                        <th>Resources</th>
+                        <th>Comments</th>
+                        <th>Reason/User Notes</th>
+                        <th style="width: 80px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="hardwareList">
+                    <tr>
+                        <td colspan="8">
+                            <div class="loading">
+                                <div class="spinner"></div>
+                                <div>Loading...</div>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-container" id="paginationContainer" style="display: none;">
+            <div class="pagination-info">
+                <span id="paginationInfo">Showing 1-20 of 100 items</span>
+                <select id="itemsPerPage" onchange="changeItemsPerPage()">
+                    <option value="10">10 per page</option>
+                    <option value="20" selected>20 per page</option>
+                    <option value="50">50 per page</option>
+                    <option value="100">100 per page</option>
+                </select>
+            </div>
+            <div class="pagination-controls">
+                <button class="btn btn-ghost" id="firstPageBtn" onclick="goToPage(1)" disabled>
+                    <i class="bi bi-chevron-double-left"></i>
+                </button>
+                <button class="btn btn-ghost" id="prevPageBtn" onclick="previousPage()" disabled>
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <div class="page-numbers" id="pageNumbers"></div>
+                <button class="btn btn-ghost" id="nextPageBtn" onclick="nextPage()">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <button class="btn btn-ghost" id="lastPageBtn" onclick="goToLastPage()">
+                    <i class="bi bi-chevron-double-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Modal -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Hardware</h3>
+                <button class="modal-close" onclick="hideModal('addModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Name *</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Owner</label>
+                            <input type="text" class="form-control" name="owner">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Used By</label>
+                            <input type="text" class="form-control" name="used_by">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Release Date</label>
+                            <input type="date" class="form-control" name="release_date">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Comments (Permanent)</label>
+                        <textarea class="form-control" name="comments" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason for Use (Temporary)</label>
+                        <textarea class="form-control" name="user_comments" rows="2" placeholder="Why is this hardware being used? (cleared when released)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <label class="form-label" style="margin-bottom: 0;">Resources</label>
+                            <button type="button" class="btn btn-ghost" onclick="addResourceField()">
+                                <i class="bi bi-plus"></i> Add
+                            </button>
+                        </div>
+                        <div id="resourceFields"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="hideModal('addModal')">Cancel</button>
+                <button class="btn btn-success" onclick="submitAdd()">Add Hardware</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Hardware</h3>
+                <button class="modal-close" onclick="hideModal('editModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId" name="id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Name *</label>
+                            <input type="text" class="form-control" id="editName" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Owner</label>
+                            <input type="text" class="form-control" id="editOwner" name="owner">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <div class="radio-group" style="display: flex; gap: 20px; margin-top: 8px;">
+                            <label class="radio-label">
+                                <input type="radio" name="status" value="Available" id="editStatusAvailable">
+                                <span>Available</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="status" value="In Use" id="editStatusInUse">
+                                <span>In Use</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="status" value="Not Usable" id="editStatusNotUsable">
+                                <span style="color: #dc3545; font-weight: 500;">Not Usable</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Used By</label>
+                            <input type="text" class="form-control" id="editUsedBy" name="used_by">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Release Date</label>
+                            <input type="date" class="form-control" id="editReleaseDate" name="release_date">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Comments (Permanent)</label>
+                        <textarea class="form-control" id="editComments" name="comments" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason for Use (Temporary)</label>
+                        <textarea class="form-control" id="editUserComments" name="user_comments" rows="2" placeholder="Why is this hardware being used? (cleared when released)"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <label class="form-label" style="margin-bottom: 0;">Resources</label>
+                            <button type="button" class="btn btn-ghost" onclick="addEditResourceField()">
+                                <i class="bi bi-plus"></i> Add
+                            </button>
+                        </div>
+                        <div id="editResourceFields"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="hideModal('editModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitEdit()">Update Hardware</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Acquire Modal -->
+    <div class="modal" id="bulkAcquireModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Bulk Acquire Hardware</h3>
+                <button class="modal-close" onclick="hideModal('bulkAcquireModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="bulkAcquireForm">
+                    <div class="form-group">
+                        <label class="form-label">Used By *</label>
+                        <input type="text" class="form-control" id="bulkUsedBy" required placeholder="Enter who will use this hardware">
+                    </div>
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label class="form-label">Reason for Use (Optional)</label>
+                        <textarea class="form-control" id="bulkComments" rows="3" placeholder="Why are you acquiring this hardware? (e.g., 'For Q4 project development', 'Testing new deployment')"></textarea>
+                        <small style="color: var(--text-muted); font-size: 12px; margin-top: 4px; display: block;">
+                            Note: This reason will be cleared when the hardware is released
+                        </small>
+                    </div>
+                    <div style="margin-top: 16px; padding: 12px; background: var(--bg); border-radius: 6px;">
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Selected Hardware:</div>
+                        <div id="selectedHardwareList"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="hideModal('bulkAcquireModal')">Cancel</button>
+                <button class="btn btn-warning" onclick="submitBulkAcquire()">Acquire Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Release Modal -->
+    <div class="modal" id="bulkReleaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Bulk Release Hardware</h3>
+                <button class="modal-close" onclick="hideModal('bulkReleaseModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 16px; padding: 12px; background: var(--bg); border-radius: 6px;">
+                    <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">Selected Hardware:</div>
+                    <div id="selectedReleaseHardwareList"></div>
+                </div>
+                <div style="color: var(--text-muted); font-size: 14px;">
+                    This will release the selected hardware and make it available for use.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="hideModal('bulkReleaseModal')">Cancel</button>
+                <button class="btn btn-success" onclick="submitBulkRelease()">Release Selected</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Import Hardware</h3>
+                <button class="modal-close" onclick="hideModal('importModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="importForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label class="form-label">Excel File *</label>
+                        <input type="file" class="form-control" name="excel_file" accept=".xlsx,.xls" required>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                            Upload an Excel file (.xlsx or .xls) with hardware data
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Import Mode</label>
+                        <select class="form-control" name="mode">
+                            <option value="append">Append to existing data</option>
+                            <option value="replace">Replace existing data</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="display: flex; align-items: center;">
+                            <input type="checkbox" id="cleanEverything" name="clean_everything" style="margin-right: 8px;">
+                            <span style="color: #dc3545; font-weight: bold;">Clean Everything Before Import</span>
+                        </label>
+                        <div class="clean-warning" style="font-size: 12px; color: #dc3545; margin-left: 20px;">
+                            ⚠️ WARNING: This will permanently delete ALL existing hardware data and files
+                        </div>
+                    </div>
+                    <div style="margin-top: 16px; padding: 12px; background: var(--bg); border-radius: 6px; font-size: 13px; color: var(--text-muted);">
+                        <strong>Expected Excel Format:</strong><br>
+                        Columns: Name, Owner, Used By, Comments, User Comments, and any resource columns (GPU, CPU, RAM, etc.)
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="hideModal('importModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitImport()">Import</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let hardwareData = [];
+        let resourceCounter = 0;
+        
+        // Pagination variables
+        let currentPage = 1;
+        let itemsPerPage = 20;
+        let filteredData = [];
+        
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHardware();
+            addResourceField('RAM', '');
+            addResourceField('Storage', '');
+            
+            // Add event delegation for remove buttons
+            document.addEventListener('click', function(event) {
+                // Check if clicked element or its parent is a remove button
+                const removeButton = event.target.closest('.remove-btn');
+                if (removeButton && removeButton.hasAttribute('data-action') && removeButton.getAttribute('data-action') === 'remove-resource') {
+                    console.log('Remove button clicked:', removeButton);
+                    removeResourceField(removeButton);
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            });
+        });
+
+        // Load hardware data
+        function loadHardware() {
+            fetch('/api/hardware/search?page=1&per_page=1000')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        hardwareData = data.hardware;
+                        displayHardware(data.hardware);
+                        updateStats(data.hardware);
+                        updateActiveFilterDisplay(); // Initialize filter display
+                    } else {
+                        showError('Failed to load hardware data');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('Error loading hardware data');
+                });
+        }
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Filter functions for interactive stats - now supports multiple filters
+        function filterByStatus(status) {
+            console.log('filterByStatus called with:', status);
+            
+            // Handle "all" case to clear status filter only
+            if (status === 'all') {
+                delete currentFilters.status;
+                console.log('Clearing status filter');
+            } else {
+                // Set status filter (don't clear other filters)
+                currentFilters.status = status;
+                console.log('Setting status filter to:', status);
+            }
+            
+            // Clear status dropdown to avoid conflicts
+            document.getElementById('statusFilter').value = '';
+            
+            resetPagination();
+            filterHardware();
+            updateActiveFilterDisplay();
+        }
+
+        function filterByOwner(owner) {
+            // Handle special case for "Unknown" - need to filter differently
+            if (owner === 'Unknown') {
+                // Set a special filter for Unknown owners (don't clear other filters)
+                currentFilters.ownerType = 'unknown';
+                delete currentFilters.owner; // Clear regular owner filter if any
+            } else {
+                // Set owner filter (don't clear other filters)
+                currentFilters.owner = owner;
+                delete currentFilters.ownerType; // Clear special unknown filter if any
+            }
+            
+            resetPagination();
+            filterHardware();
+            updateActiveFilterDisplay();
+        }
+
+        function filterByUser(user) {
+            // Set user filter (don't clear other filters)
+            currentFilters.user = user;
+            
+            resetPagination();
+            filterHardware();
+            updateActiveFilterDisplay();
+        }
+
+        // Update active filter display
+        function updateActiveFilterDisplay() {
+            const activeFiltersContainer = document.getElementById('activeFilters');
+            const activeFiltersList = document.getElementById('activeFiltersList');
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            
+            let filterTags = [];
+            
+            // Add status filter tag
+            if (currentFilters.status) {
+                filterTags.push({
+                    type: 'status',
+                    label: `Status: ${currentFilters.status}`,
+                    removeAction: () => {
+                        delete currentFilters.status;
+                        filterHardware();
+                        updateActiveFilterDisplay();
+                    }
+                });
+            }
+            
+            // Add owner filter tag
+            if (currentFilters.owner) {
+                filterTags.push({
+                    type: 'owner',
+                    label: `Owner: ${currentFilters.owner}`,
+                    removeAction: () => {
+                        delete currentFilters.owner;
+                        filterHardware();
+                        updateActiveFilterDisplay();
+                    }
+                });
+            }
+            
+            // Add unknown owner filter tag
+            if (currentFilters.ownerType === 'unknown') {
+                filterTags.push({
+                    type: 'ownerType',
+                    label: `Owner: Unknown`,
+                    removeAction: () => {
+                        delete currentFilters.ownerType;
+                        filterHardware();
+                        updateActiveFilterDisplay();
+                    }
+                });
+            }
+            
+            // Add user filter tag
+            if (currentFilters.user) {
+                filterTags.push({
+                    type: 'user',
+                    label: `User: ${currentFilters.user}`,
+                    removeAction: () => {
+                        delete currentFilters.user;
+                        filterHardware();
+                        updateActiveFilterDisplay();
+                    }
+                });
+            }
+            
+            // Add text search filter tag
+            const searchQuery = searchInput.value.trim();
+            if (searchQuery) {
+                filterTags.push({
+                    type: 'search',
+                    label: `Search: "${searchQuery}"`,
+                    removeAction: () => {
+                        searchInput.value = '';
+                        filterHardware();
+                        updateActiveFilterDisplay();
+                    }
+                });
+            }
+            
+            // Add dropdown status filter tag
+            const statusValue = statusFilter.value;
+            if (statusValue && !currentFilters.status) {
+                const statusLabels = {
+                    'available': 'Available',
+                    'in-use': 'In Use',  
+                    'not-usable': 'Not Usable'
+                };
+                filterTags.push({
+                    type: 'statusDropdown',
+                    label: `Status: ${statusLabels[statusValue]}`,
+                    removeAction: () => {
+                        statusFilter.value = '';
+                        filterHardware();
+                        updateActiveFilterDisplay();
+                    }
+                });
+            }
+            
+            // Update display
+            if (filterTags.length > 0) {
+                activeFiltersList.innerHTML = filterTags.map(tag => `
+                    <div class="filter-tag">
+                        ${tag.label}
+                        <span class="remove-filter" onclick="(${tag.removeAction.toString()})()">×</span>
+                    </div>
+                `).join('');
+                activeFiltersContainer.style.display = 'flex';
+            } else {
+                activeFiltersContainer.style.display = 'none';
+            }
+            
+            // Update visual feedback for dashboard stats
+            updateStatButtonStates();
+        }
+
+        // Update visual states for stat buttons
+        function updateStatButtonStates() {
+            // Clear all active states
+            document.querySelectorAll('.stat.clickable, .stats-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Set active state for status buttons
+            if (currentFilters.status) {
+                document.querySelectorAll('.stat.clickable').forEach(item => {
+                    const onclick = item.getAttribute('onclick');
+                    if (onclick && onclick.includes(`'${currentFilters.status}'`)) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+            
+            // Set active state for owner stats
+            if (currentFilters.owner) {
+                document.querySelectorAll('.stats-item[onclick*="filterByOwner"]').forEach(item => {
+                    const onclick = item.getAttribute('onclick');
+                    if (onclick && onclick.includes(`'${currentFilters.owner}'`)) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+            
+            // Set active state for unknown owner
+            if (currentFilters.ownerType === 'unknown') {
+                document.querySelectorAll('.stats-item[onclick*="filterByOwner"]').forEach(item => {
+                    const onclick = item.getAttribute('onclick');
+                    if (onclick && onclick.includes(`'Unknown'`)) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+            
+            // Set active state for user stats
+            if (currentFilters.user) {
+                document.querySelectorAll('.stats-item[onclick*="filterByUser"]').forEach(item => {
+                    const onclick = item.getAttribute('onclick');
+                    if (onclick && onclick.includes(`'${currentFilters.user}'`)) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+        }
+
+        // Clear all filters function
+        function clearAllFilters() {
+            // Clear search input
+            document.getElementById('searchInput').value = '';
+            
+            // Clear status dropdown
+            document.getElementById('statusFilter').value = '';
+            
+            // Clear dashboard filters
+            currentFilters = {};
+            
+            // Reset pagination
+            resetPagination();
+            
+            // Re-run filter to show all items
+            filterHardware();
+            updateActiveFilterDisplay();
+        }
+
+        // Current filter state
+        let currentFilters = {};
+
+        // Update statistics
+        function updateStats(hardware) {
+            console.log('updateStats called with', hardware.length, 'items');
+            
+            const total = hardware.length;
+            
+            // Calculate status based on actual usage, not just the status field
+            let available = 0;
+            let inUse = 0;
+            let notUsable = 0;
+            
+            hardware.forEach(h => {
+                const status = h.status || 'Available';
+                const usedBy = h.used_by && h.used_by.trim();
+                
+                // Debug: Check for mismatches
+                if (status === 'Available' && usedBy) {
+                    console.log('Status mismatch found:', h.name, '- status:', status, 'but used_by:', usedBy);
+                }
+                
+                // Determine actual status based on business logic
+                if (status === 'Not Usable') {
+                    notUsable++;
+                } else if (usedBy) {
+                    // If someone is using it, it's in use regardless of status field
+                    inUse++;
+                } else {
+                    // If no one is using it and it's not marked as not usable, it's available
+                    available++;
+                }
+            });
+            
+            console.log('Calculated counts - Available:', available, 'In Use:', inUse, 'Not Usable:', notUsable);
+            console.log('Sum check:', available + inUse + notUsable, '=', total);
+
+            // Update status stats
+            document.getElementById('totalHardware').textContent = total;
+            document.getElementById('availableHardware').textContent = available;
+            document.getElementById('inUseHardware').textContent = inUse;
+            document.getElementById('notUsableHardware').textContent = notUsable;
+
+            // Update owner stats
+            const ownerCounts = {};
+            hardware.forEach(h => {
+                const owner = h.owner || 'Unknown';
+                ownerCounts[owner] = (ownerCounts[owner] || 0) + 1;
+            });
+
+            const ownerStatsHtml = Object.entries(ownerCounts)
+                .sort(([,a], [,b]) => b - a) // Sort by count descending
+                .slice(0, 8) // Show top 8
+                .map(([owner, count]) => `
+                    <div class="stats-item" onclick="filterByOwner('${escapeHtml(owner)}')">
+                        <div class="stats-item-name" title="${escapeHtml(owner)}">${escapeHtml(owner)}</div>
+                        <div class="stats-item-count">${count}</div>
+                    </div>
+                `).join('');
+
+            document.getElementById('ownerStats').innerHTML = ownerStatsHtml || '<div style="text-align: center; color: var(--text-muted); padding: 20px;">No data</div>';
+
+            // Update user stats (used_by field)
+            const userCounts = {};
+            hardware.forEach(h => {
+                const user = h.used_by || null;
+                if (user && user.trim()) {
+                    userCounts[user] = (userCounts[user] || 0) + 1;
+                }
+            });
+
+            const userStatsHtml = Object.entries(userCounts)
+                .sort(([,a], [,b]) => b - a) // Sort by count descending
+                .slice(0, 8) // Show top 8
+                .map(([user, count]) => `
+                    <div class="stats-item" onclick="filterByUser('${escapeHtml(user)}')">
+                        <div class="stats-item-name" title="${escapeHtml(user)}">${escapeHtml(user)}</div>
+                        <div class="stats-item-count">${count}</div>
+                    </div>
+                `).join('');
+
+            document.getElementById('userStats').innerHTML = userStatsHtml || '<div style="text-align: center; color: var(--text-muted); padding: 20px;">No active users</div>';
+        }
+
+        // Display hardware with pagination
+        function displayHardware(hardware, showPagination = true) {
+            const tbody = document.getElementById('hardwareList');
+            
+            // Store filtered data for pagination
+            filteredData = hardware || [];
+            
+            // Calculate pagination
+            const totalItems = filteredData.length;
+            const totalPages = Math.ceil(totalItems / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const currentItems = filteredData.slice(startIndex, endIndex);
+            
+            // Update results counter
+            const resultCount = document.getElementById('resultCount');
+            resultCount.textContent = totalItems;
+            
+            // Show/hide pagination
+            const paginationContainer = document.getElementById('paginationContainer');
+            if (showPagination && totalItems > itemsPerPage) {
+                paginationContainer.style.display = 'flex';
+                updatePaginationInfo(totalItems, startIndex + 1, Math.min(endIndex, totalItems));
+                updatePaginationControls(currentPage, totalPages);
+            } else {
+                paginationContainer.style.display = 'none';
+                currentPage = 1; // Reset to first page when no pagination needed
+            }
+            
+            if (!filteredData || filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <i class="bi bi-inbox"></i>
+                                <div>No hardware found</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = currentItems.map(item => {
+                // Status based on the actual status field
+                const status = item.status || 'Available';
+                let statusSpan = '';
+                if (status === 'In Use') {
+                    statusSpan = '<span class="status status-in-use">In Use</span>';
+                } else if (status === 'Not Usable') {
+                    statusSpan = '<span class="status status-not-usable">Not Usable</span>';
+                } else {
+                    statusSpan = '<span class="status status-available">Available</span>';
+                }
+                
+                // Add red pill for not usable hardware
+                const notUsablePill = status === 'Not Usable' ? '<span class="not-usable-pill">Not Usable</span>' : '';
+                
+                const resources = formatResources(item);
+
+                return `
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="checkbox hardware-checkbox" value="${item.id}" onchange="updateBulkButtons()">
+                        </td>
+                        <td>
+                            <strong>${escapeHtml(item.name || '')}${notUsablePill}</strong>
+                        </td>
+                        <td>${statusSpan}</td>
+                        <td>${escapeHtml(item.used_by || '-')}</td>
+                        <td>${escapeHtml(item.owner || '-')}</td>
+                        <td>${resources}</td>
+                        <td style="font-size: 13px; color: var(--text-muted);">${escapeHtml(item.comments || '-')}</td>
+                        <td style="font-size: 13px; color: var(--text-info); font-style: ${item.user_comments ? 'normal' : 'italic'};">
+                            ${item.user_comments ? escapeHtml(item.user_comments) : '<span style="color: var(--text-muted);">No reason specified</span>'}
+                        </td>
+                        <td>
+                            <button class="action-btn" onclick="editHardware(${item.id})" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button class="action-btn action-btn-danger" onclick="deleteHardware(${item.id})" title="Delete">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Format resources
+        function formatResources(item) {
+            let tags = [];
+            
+            // Handle new resources object format
+            if (item.resources && typeof item.resources === 'object') {
+                tags = Object.entries(item.resources)
+                    .filter(([key, value]) => value && value.toString().trim())
+                    .map(([key, value]) => `<span class="resource-tag">${escapeHtml(key)}: ${escapeHtml(value)}</span>`);
+            }
+            
+            // Handle old individual field format (ram, hdd, ssd, etc.)
+            const oldFieldKeys = ['ram', 'hdd', 'ssd', 'nvme', 'nic', 'gpu', 'cpu'];
+            oldFieldKeys.forEach(key => {
+                if (item[key] && item[key].toString().trim()) {
+                    tags.push(`<span class="resource-tag">${escapeHtml(key.toUpperCase())}: ${escapeHtml(item[key])}</span>`);
+                }
+            });
+            
+            return tags.length > 0 ? tags.join('') : '<span style="color: var(--text-muted);">-</span>';
+        }
+
+        // Pagination functions
+        function updatePaginationInfo(totalItems, startItem, endItem) {
+            const paginationInfo = document.getElementById('paginationInfo');
+            paginationInfo.textContent = `Showing ${startItem}-${endItem} of ${totalItems} items`;
+        }
+
+        function updatePaginationControls(currentPage, totalPages) {
+            // Update navigation buttons
+            document.getElementById('firstPageBtn').disabled = currentPage === 1;
+            document.getElementById('prevPageBtn').disabled = currentPage === 1;
+            document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
+            document.getElementById('lastPageBtn').disabled = currentPage === totalPages;
+
+            // Generate page numbers
+            const pageNumbers = document.getElementById('pageNumbers');
+            pageNumbers.innerHTML = '';
+
+            // Calculate which pages to show
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, currentPage + 2);
+
+            // Adjust if we're near the beginning or end
+            if (endPage - startPage < 4) {
+                if (startPage === 1) {
+                    endPage = Math.min(totalPages, startPage + 4);
+                } else if (endPage === totalPages) {
+                    startPage = Math.max(1, endPage - 4);
+                }
+            }
+
+            // Add first page and ellipsis if needed
+            if (startPage > 1) {
+                pageNumbers.appendChild(createPageButton(1));
+                if (startPage > 2) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.className = 'page-ellipsis';
+                    ellipsis.style.padding = '0.5rem';
+                    ellipsis.style.color = '#666';
+                    pageNumbers.appendChild(ellipsis);
+                }
+            }
+
+            // Add page numbers
+            for (let i = startPage; i <= endPage; i++) {
+                pageNumbers.appendChild(createPageButton(i));
+            }
+
+            // Add last page and ellipsis if needed
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.className = 'page-ellipsis';
+                    ellipsis.style.padding = '0.5rem';
+                    ellipsis.style.color = '#666';
+                    pageNumbers.appendChild(ellipsis);
+                }
+                pageNumbers.appendChild(createPageButton(totalPages));
+            }
+        }
+
+        function createPageButton(pageNum) {
+            const button = document.createElement('button');
+            button.textContent = pageNum;
+            button.className = `page-number ${pageNum === currentPage ? 'active' : ''}`;
+            button.onclick = () => goToPage(pageNum);
+            return button;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            displayHardware(filteredData);
+        }
+
+        function previousPage() {
+            if (currentPage > 1) {
+                goToPage(currentPage - 1);
+            }
+        }
+
+        function nextPage() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                goToPage(currentPage + 1);
+            }
+        }
+
+        function goToLastPage() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            goToPage(totalPages);
+        }
+
+        function changeItemsPerPage() {
+            const select = document.getElementById('itemsPerPage');
+            itemsPerPage = parseInt(select.value);
+            currentPage = 1; // Reset to first page
+            displayHardware(filteredData);
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Show error
+        function showError(message) {
+            document.getElementById('hardwareList').innerHTML = `
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <i class="bi bi-exclamation-triangle" style="color: var(--danger);"></i>
+                            <div style="color: var(--danger);">${message}</div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Modal functions
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function hideModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function showAddModal() {
+            showModal('addModal');
+        }
+
+        function showImportModal() {
+            showModal('importModal');
+        }
+
+        function submitImport() {
+            const form = document.getElementById('importForm');
+            const formData = new FormData(form);
+            const fileInput = form.querySelector('input[type="file"]');
+            const cleanEverything = document.getElementById('cleanEverything').checked;
+            
+            if (!fileInput.files[0]) {
+                alert('Please select a file to import');
+                return;
+            }
+            
+            // Show warning for clean everything option
+            if (cleanEverything) {
+                const confirmClean = confirm(
+                    '⚠️ WARNING: You are about to delete ALL existing hardware data and files.\n\n' +
+                    'This action cannot be undone!\n\n' +
+                    'Are you sure you want to continue?'
+                );
+                if (!confirmClean) {
+                    return;
+                }
+            }
+            
+            // Show loading state
+            const submitBtn = event.target;
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = cleanEverything ? 'Cleaning & Importing...' : 'Importing...';
+            submitBtn.disabled = true;
+            
+            // Handle clean everything if requested
+            const importProcess = cleanEverything ? 
+                cleanAllData().then(() => performImport()) : 
+                performImport();
+            
+            function cleanAllData() {
+                return fetch('/api/hardware/clean-all', {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.success) {
+                        throw new Error(data.error || 'Failed to clean existing data');
+                    }
+                    console.log('All existing data cleaned successfully');
+                });
+            }
+            
+            function performImport() {
+                return fetch('/api/hardware/import', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json());
+            }
+            
+            importProcess
+            .then(data => {
+                if (data.success) {
+                    hideModal('importModal');
+                    form.reset();
+                    loadHardware();
+                    
+                    let message = `Successfully imported ${data.imported_count || 0} hardware items`;
+                    
+                    if (data.processed_sheets && data.processed_sheets.length > 0) {
+                        message += `\n\nProcessed sheets: ${data.processed_sheets.join(', ')}`;
+                    }
+                    
+                    if (data.skipped_sheets && data.skipped_sheets.length > 0) {
+                        message += `\n\nSkipped sheets: ${data.skipped_sheets.join(', ')}`;
+                    }
+                    
+                    alert(message);
+                } else {
+                    let errorMessage = 'Import Error: ' + (data.error || 'Unknown error');
+                    if (data.skipped_sheets && data.skipped_sheets.length > 0) {
+                        errorMessage += '\n\nSkipped sheets: ' + data.skipped_sheets.join(', ');
+                    }
+                    alert(errorMessage);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error importing hardware: ' + error.message);
+            })
+            .finally(() => {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            });
+        }
+
+        // Add resource field
+        function addResourceField(name = '', value = '') {
+            const container = document.getElementById('resourceFields');
+            const fieldId = 'resource_' + (++resourceCounter);
+            
+            const div = document.createElement('div');
+            div.className = 'resource-field';
+            
+            // If name is provided, use it directly for the field name
+            const fieldName = name ? `resource_${name}` : fieldId;
+            
+            div.innerHTML = `
+                <input type="text" class="form-control" placeholder="Resource" value="${escapeHtml(name)}" onchange="updateResourceName(this)">
+                <input type="text" class="form-control" name="${fieldName}" placeholder="Value" value="${escapeHtml(value)}">
+                <button type="button" class="remove-btn" data-action="remove-resource">
+                    <i class="bi bi-x"></i>
+                </button>
+            `;
+            container.appendChild(div);
+        }
+
+        // Add edit resource field
+        function addEditResourceField(name = '', value = '') {
+            console.log('addEditResourceField called with:', name, value);
+            const container = document.getElementById('editResourceFields');
+            const fieldId = 'resource_' + (++resourceCounter);
+            
+            const div = document.createElement('div');
+            div.className = 'resource-field';
+            
+            // If name is provided, use it directly for the field name
+            const fieldName = name ? `resource_${name}` : fieldId;
+            
+            div.innerHTML = `
+                <input type="text" class="form-control" placeholder="Resource" value="${escapeHtml(name)}" onchange="updateEditResourceName(this)">
+                <input type="text" class="form-control" name="${fieldName}" placeholder="Value" value="${escapeHtml(value)}">
+                <button type="button" class="remove-btn" data-action="remove-resource">
+                    <i class="bi bi-x"></i>
+                </button>
+            `;
+            container.appendChild(div);
+            console.log('Edit resource field added:', div);
+        }
+
+        function updateResourceName(input) {
+            const name = input.value.trim();
+            const valueInput = input.nextElementSibling;
+            if (name) {
+                valueInput.name = 'resource_' + name;
+            } else {
+                valueInput.name = 'resource_' + (++resourceCounter);
+            }
+        }
+
+        function updateEditResourceName(input) {
+            const name = input.value.trim();
+            const valueInput = input.nextElementSibling;
+            if (name) {
+                valueInput.name = 'resource_' + name;
+            } else {
+                valueInput.name = 'resource_' + (++resourceCounter);
+            }
+        }
+
+        function removeResourceField(button) {
+            console.log('removeResourceField called', button);
+            try {
+                button.parentElement.remove();
+                console.log('Resource field removed successfully');
+            } catch (error) {
+                console.error('Error removing resource field:', error);
+            }
+        }
+
+        // Submit add form
+        function submitAdd() {
+            const form = document.getElementById('addForm');
+            const formData = new FormData(form);
+            
+            // Debug: Log form data
+            console.log('Form data being sent:');
+            for (let [key, value] of formData.entries()) {
+                console.log(key, value);
+            }
+            
+            fetch('/api/hardware', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success && data.hardware) {
+                    hideModal('addModal');
+                    form.reset();
+                    document.getElementById('resourceFields').innerHTML = '';
+                    addResourceField('RAM', '');
+                    addResourceField('Storage', '');
+                    loadHardware();
+                    console.log('Hardware added successfully!');
+                } else {
+                    console.error('Error: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                console.error('Error adding hardware: ' + error.message);
+            });
+        }
+
+        // Edit hardware
+        function editHardware(id) {
+            const hardware = hardwareData.find(h => h.id === id);
+            if (!hardware) {
+                alert('Hardware not found');
+                return;
+            }
+
+            // Populate form
+            document.getElementById('editId').value = hardware.id;
+            document.getElementById('editName').value = hardware.name || '';
+            document.getElementById('editOwner').value = hardware.owner || '';
+            document.getElementById('editUsedBy').value = hardware.used_by || '';
+            document.getElementById('editComments').value = hardware.comments || '';
+            document.getElementById('editUserComments').value = hardware.user_comments || '';
+            
+            // Handle release date
+            let releaseDate = '';
+            if (hardware.release_date) {
+                try {
+                    const date = new Date(hardware.release_date);
+                    releaseDate = date.toISOString().split('T')[0];
+                } catch (e) {
+                    console.warn('Invalid release date:', hardware.release_date);
+                }
+            }
+            document.getElementById('editReleaseDate').value = releaseDate;
+
+            // Set status radio button
+            const status = hardware.status || 'Available';
+            if (status === 'Available') {
+                document.getElementById('editStatusAvailable').checked = true;
+            } else if (status === 'In Use') {
+                document.getElementById('editStatusInUse').checked = true;
+            } else if (status === 'Not Usable') {
+                document.getElementById('editStatusNotUsable').checked = true;
+            } else {
+                // Default to Available for unknown status
+                document.getElementById('editStatusAvailable').checked = true;
+            }
+
+            // Clear and populate resource fields
+            document.getElementById('editResourceFields').innerHTML = '';
+            if (hardware.resources && typeof hardware.resources === 'object') {
+                Object.entries(hardware.resources).forEach(([key, value]) => {
+                    addEditResourceField(key, value);
+                });
+            }
+            
+            // Add empty fields if none exist
+            if (!hardware.resources || Object.keys(hardware.resources).length === 0) {
+                addEditResourceField('RAM', '');
+                addEditResourceField('Storage', '');
+            }
+
+            showModal('editModal');
+        }
+
+        // Submit edit form
+        function submitEdit() {
+            const form = document.getElementById('editForm');
+            const formData = new FormData(form);
+            const id = document.getElementById('editId').value;
+            
+            fetch(`/api/hardware/${id}`, {
+                method: 'PUT',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    hideModal('editModal');
+                    loadHardware();
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error updating hardware');
+            });
+        }
+
+        // Unified filter function - supports multiple simultaneous filters
+        function filterHardware() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            
+            console.log('filterHardware called - searchQuery:', searchQuery, 'statusFilter:', statusFilter, 'currentFilters:', currentFilters);
+            console.log('Total hardwareData items:', hardwareData.length);
+            
+            let filtered = hardwareData;
+            
+            // Apply status filter (from dashboard or dropdown)
+            if (currentFilters.status) {
+                console.log('Applying currentFilters.status:', currentFilters.status);
+                filtered = filtered.filter(h => {
+                    const itemStatus = h.status || 'Available';
+                    const matches = itemStatus === currentFilters.status;
+                    return matches;
+                });
+                console.log('Filtered by status, count:', filtered.length);
+            } else if (statusFilter === 'available') {
+                filtered = filtered.filter(h => (h.status || 'Available') === 'Available');
+            } else if (statusFilter === 'in-use') {
+                filtered = filtered.filter(h => (h.status || 'Available') === 'In Use');
+            } else if (statusFilter === 'not-usable') {
+                filtered = filtered.filter(h => (h.status || 'Available') === 'Not Usable');
+            }
+            
+            // Apply owner filter
+            if (currentFilters.owner) {
+                console.log('Applying owner filter:', currentFilters.owner);
+                filtered = filtered.filter(h => 
+                    (h.owner || '').toLowerCase().includes(currentFilters.owner.toLowerCase())
+                );
+                console.log('Filtered by owner, count:', filtered.length);
+            }
+            
+            // Apply special "unknown" owner filter
+            if (currentFilters.ownerType === 'unknown') {
+                console.log('Applying Unknown owner filter');
+                filtered = filtered.filter(h => !h.owner || h.owner.trim() === '');
+                console.log('Filtered by Unknown owner, count:', filtered.length);
+            }
+            
+            // Apply user filter  
+            if (currentFilters.user) {
+                console.log('Applying user filter:', currentFilters.user);
+                filtered = filtered.filter(h => 
+                    (h.used_by || '').toLowerCase().includes(currentFilters.user.toLowerCase())
+                );
+                console.log('Filtered by user, count:', filtered.length);
+            }
+            
+            // Apply text search filter
+            if (searchQuery.trim()) {
+                console.log('Applying text search:', searchQuery);
+                filtered = filtered.filter(item => 
+                    (item.name || '').toLowerCase().includes(searchQuery) ||
+                    (item.owner || '').toLowerCase().includes(searchQuery) ||
+                    (item.used_by || '').toLowerCase().includes(searchQuery) ||
+                    JSON.stringify(item.resources || {}).toLowerCase().includes(searchQuery)
+                );
+                console.log('Filtered by search, count:', filtered.length);
+            }
+            
+            displayHardware(filtered);
+        }
+        
+        // Reset pagination when filters change
+        function resetPagination() {
+            currentPage = 1;
+        }
+
+        // Search and filter event listeners
+        document.getElementById('searchInput').addEventListener('input', function() {
+            resetPagination();
+            filterHardware();
+            updateActiveFilterDisplay();
+        });
+
+        document.getElementById('statusFilter').addEventListener('change', function() {
+            // Clear dashboard status filter when using dropdown to avoid conflicts
+            if (this.value) {
+                delete currentFilters.status;
+            }
+            resetPagination();
+            filterHardware();
+            updateActiveFilterDisplay();
+        });
+
+        // Bulk operations (simplified)
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll');
+            const checkboxes = document.querySelectorAll('.hardware-checkbox');
+            
+            checkboxes.forEach(cb => cb.checked = selectAll.checked);
+            updateBulkButtons();
+        }
+
+        function updateBulkButtons() {
+            const checkedBoxes = document.querySelectorAll('.hardware-checkbox:checked');
+            const bulkAcquireBtn = document.getElementById('bulkAcquireBtn');
+            const bulkReleaseBtn = document.getElementById('bulkReleaseBtn');
+            
+            bulkAcquireBtn.disabled = checkedBoxes.length === 0;
+            bulkReleaseBtn.disabled = checkedBoxes.length === 0;
+        }
+
+        function showBulkAcquireModal() {
+            const checkedBoxes = document.querySelectorAll('.hardware-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert('Please select hardware to acquire');
+                return;
+            }
+
+            const selectedIds = Array.from(checkedBoxes).map(cb => cb.value);
+            const selectedHardware = hardwareData.filter(h => selectedIds.includes(h.id.toString()));
+            
+            // Display selected hardware
+            const listContainer = document.getElementById('selectedHardwareList');
+            listContainer.innerHTML = selectedHardware.map(h => 
+                `<div style="margin-bottom: 4px; font-size: 13px;">• ${escapeHtml(h.name || 'Unknown')}</div>`
+            ).join('');
+
+            showModal('bulkAcquireModal');
+        }
+
+        function showBulkReleaseModal() {
+            const checkedBoxes = document.querySelectorAll('.hardware-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert('Please select hardware to release');
+                return;
+            }
+
+            const selectedIds = Array.from(checkedBoxes).map(cb => cb.value);
+            const selectedHardware = hardwareData.filter(h => selectedIds.includes(h.id.toString()));
+            
+            // Display selected hardware
+            const listContainer = document.getElementById('selectedReleaseHardwareList');
+            listContainer.innerHTML = selectedHardware.map(h => 
+                `<div style="margin-bottom: 4px; font-size: 13px;">• ${escapeHtml(h.name || 'Unknown')} ${h.used_by ? '(Used by: ' + escapeHtml(h.used_by) + ')' : ''}</div>`
+            ).join('');
+
+            showModal('bulkReleaseModal');
+        }
+
+        function submitBulkAcquire() {
+            const usedBy = document.getElementById('bulkUsedBy').value.trim();
+            const userComments = document.getElementById('bulkComments').value.trim();
+            
+            if (!usedBy) {
+                alert('Please enter who will use this hardware');
+                return;
+            }
+
+            const checkedBoxes = document.querySelectorAll('.hardware-checkbox:checked');
+            const hardwareIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
+
+            fetch('/bulk_acquire', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    hardware_ids: hardwareIds,
+                    used_by: usedBy,
+                    user_comments: userComments
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    hideModal('bulkAcquireModal');
+                    document.getElementById('bulkUsedBy').value = '';
+                    document.getElementById('bulkComments').value = '';
+                    
+                    // Clear checkboxes
+                    document.getElementById('selectAll').checked = false;
+                    checkedBoxes.forEach(cb => cb.checked = false);
+                    updateBulkButtons();
+                    
+                    loadHardware();
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error acquiring hardware');
+            });
+        }
+
+        function submitBulkRelease() {
+            const checkedBoxes = document.querySelectorAll('.hardware-checkbox:checked');
+            const hardwareIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
+
+            fetch('/api/hardware/bulk_release', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    hardware_ids: hardwareIds
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    hideModal('bulkReleaseModal');
+                    
+                    // Clear checkboxes
+                    document.getElementById('selectAll').checked = false;
+                    checkedBoxes.forEach(cb => cb.checked = false);
+                    updateBulkButtons();
+                    
+                    loadHardware();
+                } else {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Error releasing hardware');
+            });
+        }
+
+        function deleteHardware(id) {
+            if (confirm('Delete this hardware?')) {
+                fetch(`/api/hardware/${id}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        loadHardware();
+                    } else {
+                        alert('Error deleting hardware');
+                    }
+                });
+            }
+        }
+
+        function exportExcel() {
+            window.location.href = '/api/hardware/export';
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
